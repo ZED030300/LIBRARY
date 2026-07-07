@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Athenaeum | A Modern Sanctuary for Readers</title>
+    <meta name="description" content="Discover books, digital resources, and a quiet place to study at Athenaeum Library.">
+    
+    <!-- Fonts: Lora (Serif) & Inter (Sans-Serif) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Icons (Phosphor Icons - Elegant & Clean) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind CSS Config -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        warmWhite: '#FAF8F3',
+                        cream: '#F5F2EA',
+                        darkBrown: '#3E3128',
+                        deepGreen: '#3F5B4A',
+                        softBeige: '#E8DFC9',
+                        gold: '#B58A45',
+                        lightGray: '#F9F9F9',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Lora', 'serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 40px -10px rgba(62, 49, 40, 0.08)',
+                        'floating': '0 20px 40px -10px rgba(62, 49, 40, 0.12)',
+                    },
+                    transitionTimingFunction: {
+                        'smooth': 'cubic-bezier(0.4, 0, 0.2, 1)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Styles & Overrides */
+        body {
+            background-color: theme('colors.warmWhite');
+            color: theme('colors.darkBrown');
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Subtle Animations */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Card Hover Lift */
+        .card-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card-lift:hover {
+            transform: translateY(-4px);
+            box-shadow: theme('boxShadow.floating');
+        }
+
+        /* Button Ripple */
+        .btn-ripple {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-ripple::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.4);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%, -50%);
+            transform-origin: 50% 50%;
+        }
+        .btn-ripple:focus:not(:active)::after {
+            animation: ripple 1s ease-out;
+        }
+        @keyframes ripple {
+            0% { transform: scale(0, 0); opacity: 0.5; }
+            100% { transform: scale(100, 100); opacity: 0; }
+        }
+
+        /* Accordion Smooth Height */
+        .accordion-content {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.3s ease-out, opacity 0.3s ease-out;
+            opacity: 0;
+        }
+        .accordion-content.open {
+            grid-template-rows: 1fr;
+            opacity: 1;
+        }
+        .accordion-inner {
+            overflow: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: theme('colors.warmWhite');
+        }
+        ::-webkit-scrollbar-thumb {
+            background: theme('colors.softBeige');
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: theme('colors.deepGreen');
+        }
+
+        /* Accessibility Focus */
+        *:focus-visible {
+            outline: 2px solid theme('colors.gold');
+            outline-offset: 2px;
+        }
+
+        /* Toast Notifications */
+        #toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .toast {
+            background-color: theme('colors.darkBrown');
+            color: theme('colors.warmWhite');
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateX(120%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased overflow-x-hidden">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 transition-all duration-300 bg-warmWhite/90 backdrop-blur-md border-b border-softBeige" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-2" aria-label="Athenaeum Home">
+                    <i class="ph ph-books text-3xl text-deepGreen"></i>
+                    <span class="font-serif text-2xl font-semibold tracking-tight text-darkBrown">Athenaeum</span>
+                </a>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="text-darkBrown hover:text-deepGreen transition-colors font-medium">Home</a>
+                    <a href="#catalog" class="text-darkBrown hover:text-deepGreen transition-colors font-medium">Catalog</a>
+                    <a href="#services" class="text-darkBrown hover:text-deepGreen transition-colors font-medium">Services</a>
+                    <a href="#events" class="text-darkBrown hover:text-deepGreen transition-colors font-medium">Events</a>
+                    <a href="#about" class="text-darkBrown hover:text-deepGreen transition-colors font-medium">About</a>
+                    <button onclick="showToast('Login portal opening...')" class="text-deepGreen font-medium hover:text-gold transition-colors">Member Login</button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-darkBrown hover:text-deepGreen focus:outline-none p-2" aria-label="Toggle menu" aria-expanded="false">
+                        <i class="ph ph-list text-3xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-warmWhite border-t border-softBeige absolute w-full">
+            <div class="px-4 pt-2 pb-6 space-y-2 shadow-soft">
+                <a href="#home" class="block px-3 py-3 rounded-md text-base font-medium text-darkBrown hover:bg-cream hover:text-deepGreen">Home</a>
+                <a href="#catalog" class="block px-3 py-3 rounded-md text-base font-medium text-darkBrown hover:bg-cream hover:text-deepGreen">Catalog</a>
+                <a href="#services" class="block px-3 py-3 rounded-md text-base font-medium text-darkBrown hover:bg-cream hover:text-deepGreen">Services</a>
+                <a href="#events" class="block px-3 py-3 rounded-md text-base font-medium text-darkBrown hover:bg-cream hover:text-deepGreen">Events</a>
+                <button onclick="showToast('Login portal opening...')" class="w-full text-left px-3 py-3 rounded-md text-base font-medium text-deepGreen hover:bg-cream">Member Login</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header id="home" class="relative pt-20 lg:pt-0 lg:min-h-screen flex items-center justify-center overflow-hidden">
+        <!-- Background Image with Overlay -->
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&q=80&w=2000" alt="Beautiful classical library interior" class="w-full h-full object-cover object-center" />
+            <div class="absolute inset-0 bg-darkBrown/70 mix-blend-multiply"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-warmWhite via-transparent to-transparent"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center lg:text-left">
+            <div class="max-w-3xl fade-up">
+                <span class="text-gold font-medium tracking-wider uppercase text-sm mb-4 block">Welcome to your sanctuary</span>
+                <h1 class="text-4xl sm:text-5xl lg:text-7xl font-serif text-warmWhite mb-6 leading-tight">
+                    Discover Worlds <br/><span class="text-softBeige italic">Within Pages</span>
+                </h1>
+                <p class="text-lg sm:text-xl text-cream/90 mb-10 max-w-2xl font-light leading-relaxed">
+                    A modern space honoring the timeless tradition of reading. Explore thousands of physical books, digital archives, and quiet spaces designed for focus and inspiration.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                    <button onclick="document.getElementById('catalog').scrollIntoView()" class="btn-ripple bg-deepGreen hover:bg-[#2F4538] text-warmWhite px-8 py-4 rounded-lg font-medium transition-colors duration-300 flex items-center justify-center gap-2">
+                        <i class="ph ph-magnifying-glass text-xl"></i>
+                        Search Catalog
+                    </button>
+                    <button onclick="showToast('Redirecting to membership form...')" class="btn-ripple bg-transparent border-2 border-softBeige text-softBeige hover:bg-softBeige hover:text-darkBrown px-8 py-4 rounded-lg font-medium transition-colors duration-300">
+                        Become a Member
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Catalog & Search Section -->
+    <section id="catalog" class="py-24 bg-warmWhite">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 fade-up">
+                <h2 class="text-3xl md:text-4xl font-serif font-medium mb-4 text-darkBrown">Library Catalog</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">Find your next great read. Search by title, author, or explore our curated categories.</p>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="max-w-3xl mx-auto mb-12 fade-up relative z-20">
+                <div class="relative flex items-center w-full h-14 rounded-full bg-white shadow-soft overflow-hidden border border-softBeige focus-within:border-deepGreen focus-within:ring-1 focus-within:ring-deepGreen transition-all">
+                    <div class="grid place-items-center h-full w-14 text-gray-400">
+                        <i class="ph ph-magnifying-glass text-xl"></i>
+                    </div>
+                    <input
+                        class="peer h-full w-full outline-none text-sm text-darkBrown pr-4 bg-transparent placeholder-gray-400 font-medium"
+                        type="text"
+                        id="search-input"
+                        placeholder="Search books, authors, or subjects..." />
+                </div>
+            </div>
+
+            <!-- Categories -->
+            <div class="flex flex-wrap justify-center gap-3 mb-16 fade-up" id="category-filters">
+                <button class="filter-btn active px-5 py-2 rounded-full border border-softBeige bg-deepGreen text-white text-sm font-medium transition-colors" data-category="All">All Books</button>
+                <button class="filter-btn px-5 py-2 rounded-full border border-softBeige bg-white text-darkBrown hover:bg-cream text-sm font-medium transition-colors" data-category="Fiction">Fiction</button>
+                <button class="filter-btn px-5 py-2 rounded-full border border-softBeige bg-white text-darkBrown hover:bg-cream text-sm font-medium transition-colors" data-category="Science">Science</button>
+                <button class="filter-btn px-5 py-2 rounded-full border border-softBeige bg-white text-darkBrown hover:bg-cream text-sm font-medium transition-colors" data-category="Programming">Programming</button>
+                <button class="filter-btn px-5 py-2 rounded-full border border-softBeige bg-white text-darkBrown hover:bg-cream text-sm font-medium transition-colors" data-category="History">History</button>
+                <button class="filter-btn px-5 py-2 rounded-full border border-softBeige bg-white text-darkBrown hover:bg-cream text-sm font-medium transition-colors" data-category="Psychology">Psychology</button>
+            </div>
+
+            <!-- Books Grid -->
+            <div id="books-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Populated by JS -->
+            </div>
+            
+            <div id="no-results" class="hidden text-center py-12 text-gray-500 font-medium">
+                No books found matching your criteria. Try a different search.
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-24 bg-cream">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 fade-up">
+                <h2 class="text-3xl md:text-4xl font-serif font-medium mb-4">Library Services</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">More than just books. We provide a comprehensive environment for learning and creation.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Service 1 -->
+                <div class="bg-warmWhite p-8 rounded-2xl shadow-soft card-lift fade-up">
+                    <div class="w-14 h-14 bg-softBeige rounded-full flex items-center justify-center mb-6">
+                        <i class="ph ph-laptop text-2xl text-darkBrown"></i>
+                    </div>
+                    <h3 class="text-xl font-serif font-medium mb-3">Digital Library</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed mb-6">Access thousands of e-books, audiobooks, and academic journals from your device anywhere.</p>
+                    <a href="#" class="text-deepGreen font-medium text-sm hover:text-gold transition-colors flex items-center gap-1 group">
+                        Explore Resources <i class="ph ph-arrow-right transform group-hover:translate-x-1 transition-transform"></i>
+                    </a>
+                </div>
+                <!-- Service 2 -->
+                <div class="bg-warmWhite p-8 rounded-2xl shadow-soft card-lift fade-up" style="transition-delay: 100ms;">
+                    <div class="w-14 h-14 bg-softBeige rounded-full flex items-center justify-center mb-6">
+                        <i class="ph ph-armchair text-2xl text-darkBrown"></i>
+                    </div>
+                    <h3 class="text-xl font-serif font-medium mb-3">Reading Rooms</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed mb-6">Silent, comfortable spaces designed for deep focus with ample natural light and cozy seating.</p>
+                    <a href="#" class="text-deepGreen font-medium text-sm hover:text-gold transition-colors flex items-center gap-1 group">
+                        View Layout <i class="ph ph-arrow-right transform group-hover:translate-x-1 transition-transform"></i>
+                    </a>
+                </div>
+                <!-- Service 3 -->
+                <div class="bg-warmWhite p-8 rounded-2xl shadow-soft card-lift fade-up" style="transition-delay: 200ms;">
+                    <div class="w-14 h-14 bg-softBeige rounded-full flex items-center justify-center mb-6">
+                        <i class="ph ph-users-three text-2xl text-darkBrown"></i>
+                    </div>
+                    <h3 class="text-xl font-serif font-medium mb-3">Study Rooms</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed mb-6">Collaborative spaces equipped with whiteboards and screens for group projects and tutoring.</p>
+                    <a href="#" class="text-deepGreen font-medium text-sm hover:text-gold transition-colors flex items-center gap-1 group">
+                        Book a Room <i class="ph ph-arrow-right transform group-hover:translate-x-1 transition-transform"></i>
+                    </a>
+                </div>
+                <!-- Service 4 -->
+                <div class="bg-warmWhite p-8 rounded-2xl shadow-soft card-lift fade-up" style="transition-delay: 300ms;">
+                    <div class="w-14 h-14 bg-softBeige rounded-full flex items-center justify-center mb-6">
+                        <i class="ph ph-printer text-2xl text-darkBrown"></i>
+                    </div>
+                    <h3 class="text-xl font-serif font-medium mb-3">Tech & Printing</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed mb-6">High-speed Free Wi-Fi, modern computer labs, and affordable high-quality printing services.</p>
+                    <a href="#" class="text-deepGreen font-medium text-sm hover:text-gold transition-colors flex items-center gap-1 group">
+                        Tech Info <i class="ph ph-arrow-right transform group-hover:translate-x-1 transition-transform"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upcoming Events Section -->
+    <section id="events" class="py-24 bg-warmWhite border-t border-softBeige/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 fade-up">
+                <div>
+                    <h2 class="text-3xl md:text-4xl font-serif font-medium mb-4">Upcoming Events</h2>
+                    <p class="text-gray-600 max-w-xl">Join our community gatherings, author talks, and educational workshops.</p>
+                </div>
+                <button class="mt-4 md:mt-0 text-deepGreen font-medium hover:text-gold transition-colors">View full calendar &rarr;</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Event 1 -->
+                <div class="group cursor-pointer fade-up">
+                    <div class="overflow-hidden rounded-2xl mb-4 relative">
+                        <img src="https://images.unsplash.com/photo-1544928147-79a2dbc1f389?auto=format&fit=crop&q=80&w=600" alt="Book Club" class="w-full h-48 object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-4 left-4 bg-white/95 backdrop-blur px-3 py-2 rounded-lg text-center shadow-sm">
+                            <span class="block text-xs font-bold text-darkBrown uppercase tracking-wider">Oct</span>
+                            <span class="block text-xl font-serif text-deepGreen">14</span>
+                        </div>
+                    </div>
+                    <h3 class="text-lg font-serif font-medium mb-2 group-hover:text-deepGreen transition-colors">Autumn Fiction Reading Club</h3>
+                    <p class="text-gray-600 text-sm mb-4">Discussing "The Midnight Library" by Matt Haig over warm tea and coffee.</p>
+                    <button onclick="showToast('Registration opened for Reading Club')" class="text-sm font-medium border border-darkBrown rounded-full px-4 py-1.5 hover:bg-darkBrown hover:text-white transition-colors">Register Free</button>
+                </div>
+
+                <!-- Event 2 -->
+                <div class="group cursor-pointer fade-up" style="transition-delay: 100ms;">
+                    <div class="overflow-hidden rounded-2xl mb-4 relative">
+                        <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&q=80&w=600" alt="Workshop" class="w-full h-48 object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-4 left-4 bg-white/95 backdrop-blur px-3 py-2 rounded-lg text-center shadow-sm">
+                            <span class="block text-xs font-bold text-darkBrown uppercase tracking-wider">Oct</span>
+                            <span class="block text-xl font-serif text-deepGreen">18</span>
+                        </div>
+                    </div>
+                    <h3 class="text-lg font-serif font-medium mb-2 group-hover:text-deepGreen transition-colors">Intro to Creative Writing</h3>
+                    <p class="text-gray-600 text-sm mb-4">A beginner-friendly workshop led by local author Sarah Jenkins. Materials provided.</p>
+                    <button onclick="showToast('Registration opened for Writing Workshop')" class="text-sm font-medium border border-darkBrown rounded-full px-4 py-1.5 hover:bg-darkBrown hover:text-white transition-colors">Register ($10)</button>
+                </div>
+
+                <!-- Event 3 -->
+                <div class="group cursor-pointer fade-up" style="transition-delay: 200ms;">
+                    <div class="overflow-hidden rounded-2xl mb-4 relative">
+                        <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&q=80&w=600" alt="Kids Event" class="w-full h-48 object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-4 left-4 bg-white/95 backdrop-blur px-3 py-2 rounded-lg text-center shadow-sm">
+                            <span class="block text-xs font-bold text-darkBrown uppercase tracking-wider">Oct</span>
+                            <span class="block text-xl font-serif text-deepGreen">22</span>
+                        </div>
+                    </div>
+                    <h3 class="text-lg font-serif font-medium mb-2 group-hover:text-deepGreen transition-colors">Children's Storytime Magic</h3>
+                    <p class="text-gray-600 text-sm mb-4">Interactive storytelling and crafts for children ages 4-8. Parents must accompany.</p>
+                    <button onclick="showToast('Registration opened for Storytime')" class="text-sm font-medium border border-darkBrown rounded-full px-4 py-1.5 hover:bg-darkBrown hover:text-white transition-colors">Register Free</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section class="py-20 bg-deepGreen text-warmWhite relative overflow-hidden">
+        <div class="absolute inset-0 opacity-5" style="background-image: url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center divide-x divide-white/10" id="stats-container">
+                <div class="p-4 fade-up">
+                    <div class="text-4xl md:text-5xl font-serif text-gold mb-2"><span class="counter" data-target="125">0</span>k+</div>
+                    <div class="text-sm font-medium text-cream/80 uppercase tracking-widest">Books Available</div>
+                </div>
+                <div class="p-4 fade-up" style="transition-delay: 100ms;">
+                    <div class="text-4xl md:text-5xl font-serif text-gold mb-2"><span class="counter" data-target="8500">0</span>+</div>
+                    <div class="text-sm font-medium text-cream/80 uppercase tracking-widest">Active Members</div>
+                </div>
+                <div class="p-4 fade-up" style="transition-delay: 200ms;">
+                    <div class="text-4xl md:text-5xl font-serif text-gold mb-2"><span class="counter" data-target="450">0</span>+</div>
+                    <div class="text-sm font-medium text-cream/80 uppercase tracking-widest">Daily Visitors</div>
+                </div>
+                <div class="p-4 fade-up" style="transition-delay: 300ms;">
+                    <div class="text-4xl md:text-5xl font-serif text-gold mb-2"><span class="counter" data-target="35">0</span></div>
+                    <div class="text-sm font-medium text-cream/80 uppercase tracking-widest">Years of Service</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="py-24 bg-cream">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 fade-up">
+                <h2 class="text-3xl md:text-4xl font-serif font-medium mb-4">Frequently Asked Questions</h2>
+                <p class="text-gray-600">Everything you need to know about memberships, borrowing, and facilities.</p>
+            </div>
+
+            <div class="space-y-4 fade-up">
+                <!-- Accordion Item 1 -->
+                <div class="border border-softBeige bg-white rounded-xl overflow-hidden shadow-sm">
+                    <button class="accordion-btn w-full px-6 py-5 text-left flex justify-between items-center focus:outline-none" aria-expanded="false">
+                        <span class="font-medium text-darkBrown">How do I become a library member?</span>
+                        <i class="ph ph-caret-down text-gray-400 transition-transform duration-300"></i>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="accordion-inner px-6 pb-5 text-gray-600 text-sm leading-relaxed">
+                            Membership is free for all local residents. You can apply online by clicking "Become a Member" or visit the front desk with a valid photo ID and proof of address. Students automatically receive membership with their student ID.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accordion Item 2 -->
+                <div class="border border-softBeige bg-white rounded-xl overflow-hidden shadow-sm">
+                    <button class="accordion-btn w-full px-6 py-5 text-left flex justify-between items-center focus:outline-none" aria-expanded="false">
+                        <span class="font-medium text-darkBrown">How long can I borrow books?</span>
+                        <i class="ph ph-caret-down text-gray-400 transition-transform duration-300"></i>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="accordion-inner px-6 pb-5 text-gray-600 text-sm leading-relaxed">
+                            Standard physical books can be borrowed for 21 days. New releases and high-demand items are limited to 14 days. You can renew items up to two times online or in person, provided no one else has placed a hold on them.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accordion Item 3 -->
+                <div class="border border-softBeige bg-white rounded-xl overflow-hidden shadow-sm">
+                    <button class="accordion-btn w-full px-6 py-5 text-left flex justify-between items-center focus:outline-none" aria-expanded="false">
+                        <span class="font-medium text-darkBrown">Do you have private study rooms?</span>
+                        <i class="ph ph-caret-down text-gray-400 transition-transform duration-300"></i>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="accordion-inner px-6 pb-5 text-gray-600 text-sm leading-relaxed">
+                            Yes! We have 12 private study rooms and 4 larger collaborative rooms. Members can book a room up to a week in advance for a maximum of 3 hours per day via our online portal or at the circulation desk.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accordion Item 4 -->
+                <div class="border border-softBeige bg-white rounded-xl overflow-hidden shadow-sm">
+                    <button class="accordion-btn w-full px-6 py-5 text-left flex justify-between items-center focus:outline-none" aria-expanded="false">
+                        <span class="font-medium text-darkBrown">Are there late fees?</span>
+                        <i class="ph ph-caret-down text-gray-400 transition-transform duration-300"></i>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="accordion-inner px-6 pb-5 text-gray-600 text-sm leading-relaxed">
+                            We have recently eliminated standard late fees to ensure equitable access for everyone. However, items overdue by more than 30 days are considered lost, and the replacement cost will be charged to the member's account.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact & Info Section -->
+    <section id="about" class="py-24 bg-warmWhite">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+                <!-- Contact Form -->
+                <div class="fade-up">
+                    <h2 class="text-3xl font-serif font-medium mb-6">Get in Touch</h2>
+                    <p class="text-gray-600 mb-8">Have a question or a book recommendation? Send us a message and our librarians will get back to you shortly.</p>
+                    
+                    <form id="contact-form" class="space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div>
+                                <label for="name" class="block text-sm font-medium text-darkBrown mb-1">Full Name</label>
+                                <input type="text" id="name" required class="w-full px-4 py-3 rounded-lg border border-softBeige bg-white focus:outline-none focus:ring-2 focus:ring-deepGreen focus:border-transparent transition-all" placeholder="Jane Doe">
+                            </div>
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-darkBrown mb-1">Email Address</label>
+                                <input type="email" id="email" required class="w-full px-4 py-3 rounded-lg border border-softBeige bg-white focus:outline-none focus:ring-2 focus:ring-deepGreen focus:border-transparent transition-all" placeholder="jane@example.com">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="subject" class="block text-sm font-medium text-darkBrown mb-1">Subject</label>
+                            <select id="subject" class="w-full px-4 py-3 rounded-lg border border-softBeige bg-white focus:outline-none focus:ring-2 focus:ring-deepGreen focus:border-transparent transition-all appearance-none">
+                                <option>General Inquiry</option>
+                                <option>Book Recommendation</option>
+                                <option>Event Registration Issue</option>
+                                <option>Feedback</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="message" class="block text-sm font-medium text-darkBrown mb-1">Message</label>
+                            <textarea id="message" rows="4" required class="w-full px-4 py-3 rounded-lg border border-softBeige bg-white focus:outline-none focus:ring-2 focus:ring-deepGreen focus:border-transparent transition-all resize-none" placeholder="How can we help you?"></textarea>
+                        </div>
+                        <button type="submit" class="btn-ripple w-full bg-darkBrown hover:bg-black text-white font-medium py-3 rounded-lg transition-colors duration-300">
+                            Send Message
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Info & Map -->
+                <div class="fade-up" style="transition-delay: 200ms;">
+                    <div class="bg-cream p-8 rounded-2xl border border-softBeige h-full flex flex-col">
+                        <h3 class="text-2xl font-serif font-medium mb-6">Visit Us</h3>
+                        
+                        <div class="space-y-6 flex-grow">
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center flex-shrink-0 shadow-sm">
+                                    <i class="ph ph-map-pin text-xl text-deepGreen"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-darkBrown">Location</h4>
+                                    <p class="text-sm text-gray-600 mt-1">124 Knowledge Avenue<br>Literary District, LD 90210</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center flex-shrink-0 shadow-sm">
+                                    <i class="ph ph-clock text-xl text-deepGreen"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-darkBrown">Opening Hours</h4>
+                                    <div class="text-sm text-gray-600 mt-1 grid grid-cols-2 gap-x-4 gap-y-1">
+                                        <span>Mon - Fri:</span> <span>8:00 AM - 9:00 PM</span>
+                                        <span>Saturday:</span> <span>9:00 AM - 6:00 PM</span>
+                                        <span>Sunday:</span> <span>10:00 AM - 4:00 PM</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center flex-shrink-0 shadow-sm">
+                                    <i class="ph ph-phone text-xl text-deepGreen"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-darkBrown">Contact</h4>
+                                    <p class="text-sm text-gray-600 mt-1">+1 (555) 123-4567<br>hello@athenaeum.lib</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Map Placeholder -->
+                        <div class="mt-8 bg-softBeige rounded-xl h-48 w-full flex items-center justify-center relative overflow-hidden group cursor-pointer">
+                            <div class="absolute inset-0 opacity-40 bg-[url('https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&q=80&w=800')] bg-cover bg-center mix-blend-luminosity"></div>
+                            <div class="relative z-10 flex flex-col items-center bg-white/90 backdrop-blur-sm px-4 py-2 rounded-lg shadow-sm group-hover:scale-105 transition-transform">
+                                <i class="ph ph-map-trifold text-2xl text-deepGreen mb-1"></i>
+                                <span class="text-sm font-medium text-darkBrown">Open in Maps</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-darkBrown text-cream pt-16 pb-8 border-t-4 border-deepGreen">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+                <!-- Brand -->
+                <div>
+                    <a href="#" class="flex items-center gap-2 mb-6">
+                        <i class="ph ph-books text-3xl text-gold"></i>
+                        <span class="font-serif text-2xl font-semibold tracking-tight text-white">Athenaeum</span>
+                    </a>
+                    <p class="text-cream/70 text-sm leading-relaxed mb-6">Preserving the past, embracing the future, and illuminating minds through the power of accessible knowledge.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-gold hover:text-white transition-colors" aria-label="Twitter"><i class="ph ph-twitter-logo text-xl"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-gold hover:text-white transition-colors" aria-label="Facebook"><i class="ph ph-facebook-logo text-xl"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-gold hover:text-white transition-colors" aria-label="Instagram"><i class="ph ph-instagram-logo text-xl"></i></a>
+                    </div>
+                </div>
+
+                <!-- Links -->
+                <div>
+                    <h4 class="text-white font-serif font-medium text-lg mb-6">Quick Links</h4>
+                    <ul class="space-y-3 text-sm text-cream/70">
+                        <li><a href="#" class="hover:text-gold transition-colors">Search Catalog</a></li>
+                        <li><a href="#" class="hover:text-gold transition-colors">Digital Resources</a></li>
+                        <li><a href="#" class="hover:text-gold transition-colors">Room Bookings</a></li>
+                        <li><a href="#" class="hover:text-gold transition-colors">Library Policies</a></li>
+                        <li><a href="#" class="hover:text-gold transition-colors">Support & FAQ</a></li>
+                    </ul>
+                </div>
+
+                <!-- Resources -->
+                <div>
+                    <h4 class="text-white font-serif font-medium text-lg mb-6">Resources</h4>
+                    <ul class="space-y-3 text-sm text-cream/70">
+                        <li><a href="#" class="hover:text-gold transition-colors">Student Archives</a></li>
+                        <li><a href="#" class="hover:text-gold transition-colors">Community Programs</a></li>
+                        <li><a href="#" class="hover:text-gold transition-colors">Volunteer Opportunities</a></li>
+                        <li><a href="#" class="hover:text-gold transition-colors">Donate Books</a></li>
+                        <li><a href="#" class="hover:text-gold transition-colors">Accessibility Options</a></li>
+                    </ul>
+                </div>
+
+                <!-- Newsletter -->
+                <div>
+                    <h4 class="text-white font-serif font-medium text-lg mb-6">Newsletter</h4>
+                    <p class="text-cream/70 text-sm mb-4">Subscribe to receive updates on new arrivals, events, and library news.</p>
+                    <form onsubmit="event.preventDefault(); showToast('Subscribed successfully!'); this.reset();" class="flex flex-col gap-3">
+                        <input type="email" required placeholder="Email address" class="px-4 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-gold text-white text-sm transition-colors">
+                        <button type="submit" class="bg-gold hover:bg-[#A37B3B] text-white py-2 rounded-lg text-sm font-medium transition-colors">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-cream/50">
+                <p>&copy; <span id="year"></span> Athenaeum Library. All rights reserved.</p>
+                <div class="flex space-x-4 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-cream">Privacy Policy</a>
+                    <a href="#" class="hover:text-cream">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Book Details Modal (Hidden by default) -->
+    <div id="book-modal" class="fixed inset-0 z-[100] hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <!-- Backdrop -->
+        <div class="fixed inset-0 bg-darkBrown/80 backdrop-blur-sm transition-opacity" aria-hidden="true" id="modal-backdrop"></div>
+
+        <div class="fixed inset-0 z-10 overflow-y-auto">
+            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+                <!-- Modal Panel -->
+                <div class="relative transform overflow-hidden rounded-2xl bg-warmWhite text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-4xl opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" id="modal-panel">
+                    
+                    <button type="button" id="close-modal" class="absolute right-4 top-4 text-gray-400 hover:text-darkBrown focus:outline-none z-10 bg-white/80 rounded-full p-2 backdrop-blur">
+                        <span class="sr-only">Close</span>
+                        <i class="ph ph-x text-2xl"></i>
+                    </button>
+
+                    <div class="flex flex-col md:flex-row">
+                        <!-- Book Cover (Left side) -->
+                        <div class="md:w-2/5 bg-softBeige p-8 flex items-center justify-center relative">
+                            <img id="modal-cover" src="" alt="Book Cover" class="w-full max-w-[240px] rounded shadow-floating object-cover aspect-[2/3]">
+                            <!-- Favorite Btn Overlay -->
+                            <button onclick="toggleFavoriteModal(this)" class="absolute top-4 left-4 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm text-gray-400 hover:text-red-500 transition-colors z-10">
+                                <i class="ph-fill ph-heart text-xl"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Details (Right side) -->
+                        <div class="md:w-3/5 p-8 md:p-10 flex flex-col">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span id="modal-category" class="text-xs font-bold uppercase tracking-wider text-deepGreen bg-cream px-2 py-1 rounded"></span>
+                                <span id="modal-status" class="text-xs font-bold uppercase tracking-wider px-2 py-1 rounded"></span>
+                            </div>
+                            
+                            <h2 id="modal-title" class="text-3xl font-serif font-medium text-darkBrown mb-1"></h2>
+                            <p id="modal-author" class="text-lg text-gray-600 mb-4 font-serif italic"></p>
+                            
+                            <div class="flex items-center gap-1 mb-6 text-gold text-sm" id="modal-rating">
+                                <!-- Stars populated by JS -->
+                            </div>
+
+                            <p id="modal-desc" class="text-sm text-gray-600 leading-relaxed mb-8 flex-grow border-t border-b border-softBeige py-4"></p>
+                            
+                            <div class="grid grid-cols-2 gap-4 text-sm mb-8 text-gray-600">
+                                <div><span class="font-medium text-darkBrown">Publisher:</span> <span id="modal-publisher"></span></div>
+                                <div><span class="font-medium text-darkBrown">Year:</span> <span id="modal-year"></span></div>
+                                <div><span class="font-medium text-darkBrown">Pages:</span> <span id="modal-pages"></span></div>
+                                <div><span class="font-medium text-darkBrown">Language:</span> <span id="modal-lang"></span></div>
+                                <div><span class="font-medium text-darkBrown">ISBN:</span> <span id="modal-isbn"></span></div>
+                                <div><span class="font-medium text-darkBrown">Location:</span> <span id="modal-location"></span></div>
+                            </div>
+
+                            <div class="flex gap-4 mt-auto">
+                                <button id="modal-borrow-btn" class="flex-1 bg-deepGreen hover:bg-[#2F4538] text-white py-3 rounded-lg font-medium transition-colors flex justify-center items-center gap-2">
+                                    <i class="ph ph-book-open"></i> Borrow Book
+                                </button>
+                                <button onclick="showToast('Added to reading list')" class="px-6 border-2 border-softBeige text-darkBrown rounded-lg font-medium hover:bg-softBeige transition-colors flex justify-center items-center">
+                                    <i class="ph ph-bookmark-simple text-lg"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container"></div>
+
+    <!-- Scripts -->
+    <script>
+        // Set Current Year
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // -----------------------------------------
+        // Book Database (Mock Data)
+        // -----------------------------------------
+        const libraryBooks = [
+            {
+                id: 1,
+                title: "The Midnight Library",
+                author: "Matt Haig",
+                category: "Fiction",
+                rating: 4.8,
+                available: true,
+                cover: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&q=80&w=400",
+                desc: "Between life and death there is a library, and within that library, the shelves go on forever. Every book provides a chance to try another life you could have lived.",
+                publisher: "Viking", year: 2020, pages: 288, lang: "English", isbn: "978-0525559474", location: "Shelf F-12, Aisle 3"
+            },
+            {
+                id: 2,
+                title: "Sapiens: A Brief History",
+                author: "Yuval Noah Harari",
+                category: "History",
+                rating: 4.9,
+                available: false,
+                cover: "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&q=80&w=400",
+                desc: "One hundred thousand years ago, at least six different species of humans inhabited Earth. Yet today there is only one—homo sapiens. What happened to the others?",
+                publisher: "Harper", year: 2015, pages: 464, lang: "English", isbn: "978-0062316097", location: "Shelf H-04, Aisle 1"
+            },
+            {
+                id: 3,
+                title: "Clean Code",
+                author: "Robert C. Martin",
+                category: "Programming",
+                rating: 4.7,
+                available: true,
+                cover: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=400",
+                desc: "Even bad code can function. But if code isn't clean, it can bring a development organization to its knees. Every year, countless hours and significant resources are lost.",
+                publisher: "Prentice Hall", year: 2008, pages: 464, lang: "English", isbn: "978-0132350884", location: "Shelf P-22, Aisle 5"
+            },
+            {
+                id: 4,
+                title: "Thinking, Fast and Slow",
+                author: "Daniel Kahneman",
+                category: "Psychology",
+                rating: 4.6,
+                available: true,
+                cover: "https://images.unsplash.com/photo-1554415707-6e8cfc93fe23?auto=format&fit=crop&q=80&w=400",
+                desc: "The phenomenal New York Times Bestseller. The author takes us on a groundbreaking tour of the mind and explains the two systems that drive the way we think.",
+                publisher: "Farrar, Straus", year: 2011, pages: 499, lang: "English", isbn: "978-0374533557", location: "Shelf PS-09, Aisle 2"
+            },
+            {
+                id: 5,
+                title: "Dune",
+                author: "Frank Herbert",
+                category: "Fiction",
+                rating: 4.9,
+                available: true,
+                cover: "https://images.unsplash.com/photo-1614728263952-84ea256f9679?auto=format&fit=crop&q=80&w=400",
+                desc: "Set on the desert planet Arrakis, Dune is the story of the boy Paul Atreides, heir to a noble family tasked with ruling an inhospitable world where the only thing of value is the 'spice' melange.",
+                publisher: "Chilton Books", year: 1965, pages: 412, lang: "English", isbn: "978-0441172719", location: "Shelf F-45, Aisle 3"
+            },
+            {
+                id: 6,
+                title: "Atomic Habits",
+                author: "James Clear",
+                category: "Psychology",
+                rating: 4.8,
+                available: false,
+                cover: "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&q=80&w=400", // Reused generic for demo
+                desc: "No matter your goals, Atomic Habits offers a proven framework for improving--every day. James Clear reveals practical strategies to form good habits and break bad ones.",
+                publisher: "Avery", year: 2018, pages: 320, lang: "English", isbn: "978-0735211292", location: "Shelf PS-11, Aisle 2"
+            },
+            {
+                id: 7,
+                title: "A Brief History of Time",
+                author: "Stephen Hawking",
+                category: "Science",
+                rating: 4.7,
+                available: true,
+                cover: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&q=80&w=400",
+                desc: "A landmark volume in science writing by one of the great minds of our time, Stephen Hawking’s book explores such profound questions as: How did the universe begin?",
+                publisher: "Bantam", year: 1988, pages: 256, lang: "English", isbn: "978-0553380163", location: "Shelf S-01, Aisle 4"
+            },
+            {
+                id: 8,
+                title: "The Pragmatic Programmer",
+                author: "Andrew Hunt",
+                category: "Programming",
+                rating: 4.9,
+                available: true,
+                cover: "https://images.unsplash.com/photo-1516116216624-53e697fedbea?auto=format&fit=crop&q=80&w=400",
+                desc: "Straight from the programming trenches, The Pragmatic Programmer cuts through the increasing specialization and technicalities of modern software development.",
+                publisher: "Addison-Wesley", year: 1999, pages: 352, lang: "English", isbn: "978-0201616224", location: "Shelf P-18, Aisle 5"
+            }
+        ];
+
+        // -----------------------------------------
+        // Core Logic & Rendering
+        // -----------------------------------------
+        
+        // DOM Elements
+        const grid = document.getElementById('books-grid');
+        const noResults = document.getElementById('no-results');
+        const searchInput = document.getElementById('search-input');
+        const categoryBtns = document.querySelectorAll('.filter-btn');
+        let currentCategory = 'All';
+
+        // Render Stars helper
+        function getStarsHTML(rating) {
+            const fullStars = Math.floor(rating);
+            const hasHalf = rating % 1 !== 0;
+            let html = '';
+            for(let i=0; i<5; i++) {
+                if(i < fullStars) html += '<i class="ph-fill ph-star"></i>';
+                else if (i === fullStars && hasHalf) html += '<i class="ph-fill ph-star-half"></i>';
+                else html += '<i class="ph ph-star"></i>';
+            }
+            return html;
+        }
+
+        // Render Books
+        function renderBooks(books) {
+            grid.innerHTML = '';
+            
+            if (books.length === 0) {
+                grid.classList.add('hidden');
+                noResults.classList.remove('hidden');
+                return;
+            }
+            
+            grid.classList.remove('hidden');
+            noResults.classList.add('hidden');
+
+            books.forEach((book, index) => {
+                const delay = (index % 4) * 100; // Stagger animation
+                const statusColor = book.available ? 'text-green-600 bg-green-50' : 'text-amber-600 bg-amber-50';
+                const statusText = book.available ? 'Available' : 'On Loan';
+                const btnState = book.available ? 
+                    `<button onclick="borrowBook(${book.id}, event)" class="flex-1 bg-deepGreen text-white py-2 rounded-lg text-sm font-medium hover:bg-[#2F4538] transition-colors">Borrow</button>` :
+                    `<button onclick="reserveBook(${book.id}, event)" class="flex-1 bg-softBeige text-darkBrown py-2 rounded-lg text-sm font-medium hover:bg-cream border border-softBeige transition-colors">Place Hold</button>`;
+
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-2xl p-5 shadow-sm border border-softBeige card-lift fade-up flex flex-col h-full`;
+                card.style.transitionDelay = `${delay}ms`;
+                
+                // Force triggering the reflow to restart animation class if rendering dynamically
+                setTimeout(() => card.classList.add('visible'), 50);
+
+                card.innerHTML = `
+                    <div class="relative mb-4 group overflow-hidden rounded-lg aspect-[3/4] bg-gray-100 cursor-pointer" onclick="openModal(${book.id})">
+                        <img src="${book.cover}" alt="${book.title}" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-darkBrown/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                            <span class="bg-white/95 backdrop-blur text-darkBrown px-4 py-2 rounded-full text-sm font-medium shadow-lg transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">View Details</span>
+                        </div>
+                        <span class="absolute top-2 left-2 ${statusColor} text-[10px] font-bold uppercase px-2 py-1 rounded shadow-sm">${statusText}</span>
+                        <button onclick="toggleFavorite(this, event)" class="absolute top-2 right-2 w-8 h-8 bg-white/90 backdrop-blur rounded-full flex items-center justify-center text-gray-400 hover:text-red-500 transition-colors shadow-sm focus:outline-none">
+                            <i class="ph-fill ph-heart"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="flex-grow flex flex-col">
+                        <span class="text-xs font-medium text-gold uppercase tracking-wider mb-1">${book.category}</span>
+                        <h3 class="text-lg font-serif font-medium text-darkBrown leading-tight mb-1 line-clamp-1" title="${book.title}">${book.title}</h3>
+                        <p class="text-sm text-gray-500 mb-2 italic font-serif">${book.author}</p>
+                        
+                        <div class="flex items-center gap-1 text-gold text-xs mb-4">
+                            ${getStarsHTML(book.rating)} <span class="text-gray-400 ml-1">(${book.rating})</span>
+                        </div>
+                        
+                        <div class="mt-auto flex gap-2">
+                            ${btnState}
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // -----------------------------------------
+        // Filtering & Search
+        // -----------------------------------------
+        function filterBooks() {
+            const searchTerm = searchInput.value.toLowerCase();
+            
+            const filtered = libraryBooks.filter(book => {
+                const matchesSearch = 
+                    book.title.toLowerCase().includes(searchTerm) || 
+                    book.author.toLowerCase().includes(searchTerm) ||
+                    book.isbn.includes(searchTerm) ||
+                    book.publisher.toLowerCase().includes(searchTerm);
+                    
+                const matchesCategory = currentCategory === 'All' || book.category === currentCategory;
+                
+                return matchesSearch && matchesCategory;
+            });
+            
+            renderBooks(filtered);
+        }
+
+        searchInput.addEventListener('input', filterBooks);
+
+        categoryBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                // Update active state
+                categoryBtns.forEach(b => {
+                    b.classList.remove('bg-deepGreen', 'text-white');
+                    b.classList.add('bg-white', 'text-darkBrown');
+                });
+                e.target.classList.remove('bg-white', 'text-darkBrown');
+                e.target.classList.add('bg-deepGreen', 'text-white');
+                
+                currentCategory = e.target.dataset.category;
+                filterBooks();
+            });
+        });
+
+        // -----------------------------------------
+        // Interactions (Modals, Toasts, etc.)
+        // -----------------------------------------
+        
+        // Toast System
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<i class="ph-fill ph-check-circle text-green-400 text-xl"></i> <span>${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            // Trigger animation
+            setTimeout(() => toast.classList.add('show'), 10);
+            
+            // Remove
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Mock Actions
+        function borrowBook(id, event) {
+            event.stopPropagation();
+            showToast('Book added to your borrowing list!');
+        }
+        function reserveBook(id, event) {
+            event.stopPropagation();
+            showToast('Hold placed. We will notify you when available.');
+        }
+        function toggleFavorite(btn, event) {
+            event.stopPropagation();
+            const icon = btn.querySelector('i');
+            if(icon.classList.contains('text-red-500')) {
+                icon.classList.remove('text-red-500');
+                showToast('Removed from favorites');
+            } else {
+                icon.classList.add('text-red-500');
+                showToast('Added to favorites');
+            }
+        }
+        function toggleFavoriteModal(btn) {
+            const icon = btn.querySelector('i');
+            icon.classList.toggle('text-red-500');
+            if(icon.classList.contains('text-red-500')) showToast('Added to favorites');
+        }
+
+        // Modal Logic
+        const modal = document.getElementById('book-modal');
+        const modalPanel = document.getElementById('modal-panel');
+        const closeModalBtn = document.getElementById('close-modal');
+        const modalBackdrop = document.getElementById('modal-backdrop');
+
+        function openModal(id) {
+            const book = libraryBooks.find(b => b.id === id);
+            if(!book) return;
+
+            // Populate Data
+            document.getElementById('modal-cover').src = book.cover;
+            document.getElementById('modal-title').textContent = book.title;
+            document.getElementById('modal-author').textContent = `by ${book.author}`;
+            document.getElementById('modal-category').textContent = book.category;
+            document.getElementById('modal-desc').textContent = book.desc;
+            document.getElementById('modal-rating').innerHTML = getStarsHTML(book.rating) + ` <span class="text-gray-400 ml-1">(${book.rating})</span>`;
+            
+            document.getElementById('modal-publisher').textContent = book.publisher;
+            document.getElementById('modal-year').textContent = book.year;
+            document.getElementById('modal-pages').textContent = book.pages;
+            document.getElementById('modal-lang').textContent = book.lang;
+            document.getElementById('modal-isbn').textContent = book.isbn;
+            document.getElementById('modal-location').textContent = book.location;
+
+            // Status & Button
+            const statusBadge = document.getElementById('modal-status');
+            const borrowBtn = document.getElementById('modal-borrow-btn');
+            
+            if(book.available) {
+                statusBadge.textContent = 'Available';
+                statusBadge.className = 'text-xs font-bold uppercase tracking-wider px-2 py-1 rounded text-green-700 bg-green-100';
+                borrowBtn.innerHTML = '<i class="ph ph-book-open text-xl"></i> Borrow Book';
+                borrowBtn.className = 'flex-1 bg-deepGreen hover:bg-[#2F4538] text-white py-3 rounded-lg font-medium transition-colors flex justify-center items-center gap-2';
+                borrowBtn.onclick = () => { showToast('Book borrowed successfully!'); closeModal(); };
+            } else {
+                statusBadge.textContent = 'On Loan';
+                statusBadge.className = 'text-xs font-bold uppercase tracking-wider px-2 py-1 rounded text-amber-700 bg-amber-100';
+                borrowBtn.innerHTML = '<i class="ph ph-clock text-xl"></i> Place Hold';
+                borrowBtn.className = 'flex-1 bg-softBeige hover:bg-cream text-darkBrown border border-darkBrown py-3 rounded-lg font-medium transition-colors flex justify-center items-center gap-2';
+                borrowBtn.onclick = () => { showToast('Hold placed successfully!'); closeModal(); };
+            }
+
+            // Show Modal
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+            
+            // Animate In
+            setTimeout(() => {
+                modalPanel.classList.remove('opacity-0', 'translate-y-4', 'sm:translate-y-0', 'sm:scale-95');
+                modalPanel.classList.add('opacity-100', 'translate-y-0', 'sm:scale-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            modalPanel.classList.add('opacity-0', 'translate-y-4', 'sm:scale-95');
+            modalPanel.classList.remove('opacity-100', 'translate-y-0', 'sm:scale-100');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }, 300); // Wait for transition
+        }
+
+        closeModalBtn.addEventListener('click', closeModal);
+        modalBackdrop.addEventListener('click', closeModal);
+        
+        // Escape key to close modal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+
+        // -----------------------------------------
+        // UI Enhancements & Layout
+        // -----------------------------------------
+
+        // Sticky Navbar shadow
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 20) {
+                nav.classList.add('shadow-soft');
+            } else {
+                nav.classList.remove('shadow-soft');
+            }
+        });
+
+        // Mobile Menu Toggle
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        mobileBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            const icon = mobileBtn.querySelector('i');
+            if(mobileMenu.classList.contains('hidden')) {
+                icon.classList.remove('ph-x');
+                icon.classList.add('ph-list');
+                mobileBtn.setAttribute('aria-expanded', 'false');
+            } else {
+                icon.classList.remove('ph-list');
+                icon.classList.add('ph-x');
+                mobileBtn.setAttribute('aria-expanded', 'true');
+            }
+        });
+        
+        // Close mobile menu on link click
+        mobileMenu.querySelectorAll('a, button').forEach(el => {
+            el.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                mobileBtn.querySelector('i').classList.replace('ph-x', 'ph-list');
+                mobileBtn.setAttribute('aria-expanded', 'false');
+            });
+        });
+
+        // Accordion Logic
+        const accordions = document.querySelectorAll('.accordion-btn');
+        accordions.forEach(acc => {
+            acc.addEventListener('click', function() {
+                const content = this.nextElementSibling;
+                const icon = this.querySelector('i');
+                const isOpen = content.classList.contains('open');
+
+                // Close all others
+                accordions.forEach(other => {
+                    other.setAttribute('aria-expanded', 'false');
+                    other.nextElementSibling.classList.remove('open');
+                    other.querySelector('i').style.transform = 'rotate(0deg)';
+                });
+
+                // Toggle current
+                if (!isOpen) {
+                    this.setAttribute('aria-expanded', 'true');
+                    content.classList.add('open');
+                    icon.style.transform = 'rotate(180deg)';
+                }
+            });
+        });
+
+        // Contact Form Mock Submit
+        document.getElementById('contact-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+            
+            btn.innerHTML = '<i class="ph ph-spinner-gap animate-spin text-xl"></i> Sending...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                showToast('Message sent! Our librarians will reply soon.');
+                e.target.reset();
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }, 1500);
+        });
+
+        // Intersection Observer for scroll animations (Fade up)
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target); // Only animate once
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-up').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Animated Counters
+        const counterObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const counters = entry.target.querySelectorAll('.counter');
+                    counters.forEach(counter => {
+                        const target = +counter.getAttribute('data-target');
+                        const duration = 2000; // ms
+                        const step = target / (duration / 16); // 60fps
+                        
+                        let current = 0;
+                        const updateCounter = () => {
+                            current += step;
+                            if(current < target) {
+                                counter.innerText = Math.ceil(current);
+                                requestAnimationFrame(updateCounter);
+                            } else {
+                                counter.innerText = target;
+                            }
+                        };
+                        updateCounter();
+                    });
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+        
+        counterObserver.observe(document.getElementById('stats-container'));
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderBooks(libraryBooks);
+        });
+
+    </script>
+</body>
+</html>
